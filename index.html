@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Intersección Smart - Control Ferroviario</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+    <!-- ════════════════════════════════════════
+                PANEL DE CONTROL LATERAL
+    ════════════════════════════════════════ -->
+    <aside id="sidebar">
+        <div id="sb-header">
+            <div id="sb-logo">🚦</div>
+            <div id="sb-nombre">SmartCross</div>
+            <div id="sb-eslogan">Gestión del tráfico urbano</div>
+            <div id="sb-autores">
+                <span>Aldonza Jiménez</span>
+                <span>Ardanaz Ansa</span>
+            </div>
+        </div>
+        <div id="sb-content">
+
+            <!-- Tráfico -->
+            <div id="controles-trafico">
+                <h3>Tráfico</h3>
+                <div class="control-group"><label>Norte</label><input type="range" id="vol_N" value="40"></div>
+                <div class="control-group"><label>Sur</label><input type="range" id="vol_S" value="40"></div>
+                <div class="control-group"><label>Este</label><input type="range" id="vol_E" value="40"></div>
+                <div class="control-group"><label>Oeste</label><input type="range" id="vol_O" value="40"></div>
+                <button class="btn-peaton" onclick="solicitarPasoPeatones()">PASO PEATONES</button>
+                <div class="control-group" style="margin-top:10px; border-top:1px solid #ddd; padding-top:10px;">
+                    <label>Frecuencia Tren (s)</label>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <input type="number" id="frec_tren" value="30" min="5" style="width:55px; padding:6px;">
+                        <span style="font-size:11px; color:#888;">seg.</span>
+                    </div>
+                    <div style="font-size:11px; color:#7f8c8d; margin-top:4px;">
+                        Próximo tren en: <strong id="cuenta-tren">30s</strong>
+                    </div>
+
+                </div>
+            </div>
+
+            <div style="border-top:2px solid #ecf0f1; padding-top:20px; display:flex; flex-direction:column; gap:20px;">
+
+                <!-- Emergencias -->
+                <div id="panel-emergencias">
+                    <h3>🚨 EMERGENCIAS</h3>
+                    <select id="em-tipo" style="font-weight:bold;">
+                        <option value="policia">🚓 Policía</option>
+                        <option value="ambulancia">🚑 Ambulancia</option>
+                        <option value="bomberos">🚒 Bomberos</option>
+                    </select>
+                    <div class="em-fila">
+                        <select id="em-origen">
+                            <option value="N">Entra N</option><option value="S">Entra S</option>
+                            <option value="E">Entra E</option><option value="O">Entra O</option>
+                        </select>
+                        <span style="font-weight:bold;">→</span>
+                        <select id="em-destino">
+                            <option value="S">Sale S</option><option value="N">Sale N</option>
+                            <option value="E">Sale E</option><option value="O">Sale O</option>
+                        </select>
+                    </div>
+                    <button id="btn-enviar-em" class="btn-accion">ENVIAR VEHÍCULO</button>
+                </div>
+
+                <!-- Semáforos -->
+                <div id="panel-semaforos">
+    <h3>🚥 SEMÁFOROS</h3>
+    <select id="sel-semaforo">
+        <optgroup label="Norte">
+            <option value="S_N1_R">Norte Recto</option>
+            <option value="S_N1_D">Norte Derecha</option>
+            <option value="S_N2_I">Norte Izquierda</option>
+            </optgroup>
+        <optgroup label="Sur">
+            <option value="S_S1_R">Sur Recto</option>
+            <option value="S_S1_D">Sur Derecha</option>
+            <option value="S_S2_I">Sur Izquierda</option>
+            </optgroup>
+        <optgroup label="Este">
+            <option value="S_E1_R">Este Recto</option>
+            <option value="S_E1_D">Este Derecha</option>
+            <option value="S_E2_I">Este Izquierda</option>
+            </optgroup>
+        <optgroup label="Oeste">
+            <option value="S_O1_R">Oeste Recto</option>
+            <option value="S_O1_D">Oeste Derecha</option>
+            <option value="S_O2_I">Oeste Izquierda</option>
+            </optgroup>
+    </select>
+    <button id="btn-dar-paso" class="btn-accion" style="background:#27ae60; user-select:none;">
+        Mantener para dar paso
+    </button>
+    <div style="font-size:10px; color:#888; margin-top:4px; text-align:center;">
+        Suelta para reanudar secuencia
+    </div>
+</div>
+    </aside>
+
+    <!-- ════════════════════════════════════════
+                        INTERSECCIÓN
+    ════════════════════════════════════════ -->
+    <div id="main-area">
+        <div class="escena">
+
+            <!-- Fondo verde ampliado -->
+            <div id="bg-green"></div>
+
+            <!-- Vía del tren -->
+            <div class="via-tren">
+                <div class="rail"></div>
+                <div class="rail"></div>
+            </div>
+
+            <!-- FILA 1 ─── -->
+            <div class="cesped">
+                <div class="arbusto" style="width:42px;height:36px;top:38%;left:62%;"></div>
+                <div class="arbusto" style="width:28px;height:24px;top:68%;left:35%;background:radial-gradient(circle at 40% 35%,#2ecc71,#1a8a45);"></div>
+            </div>
+
+            <div class="carretera vertical norte">
+                <div class="acera acera-izq"></div>
+                <div class="acera acera-der"></div>
+                <div class="barrera-contenedor barrera-norte-entrada entrada" style="height:12px; position:absolute;">
+                    <div class="pivote-barrera"></div>
+                    <div class="brazo-barrera" id="brazo-N-ent"></div>
+                    <div class="semaforo-ferroviario" style="right:-70px; top:-5px;"><div class="luz-tren" id="luz-tren-1"></div></div>
+                </div>
+                <div class="barrera-contenedor barrera-norte-salida salida" style="height:12px; position:absolute;">
+                    <div class="pivote-barrera"></div>
+                    <div class="brazo-barrera" id="brazo-N-sal"></div>
+                    <div class="semaforo-ferroviario" style="left:-70px; top:-5px;"><div class="luz-tren" id="luz-tren-2"></div></div>
+                </div>
+                <div class="paso-cebra"></div>
+                <div class="carril ent" id="N1">
+                    <div class="semaforo-cuerpo" style="right:2px" id="S_N1_R"><div class="luz">↑</div><div class="luz">↑</div><div class="luz">↑</div></div>
+                    <div class="semaforo-cuerpo" style="left:2px"  id="S_N1_D"><div class="luz">→</div><div class="luz">→</div><div class="luz">→</div></div>
+                </div>
+                <div class="carril ent" id="N2">
+                    <div class="semaforo-cuerpo" id="S_N2_I"><div class="luz">←</div><div class="luz">←</div><div class="luz">←</div></div>
+                </div>
+                <div class="carril sal"></div>
+                <div class="carril sal"></div>
+            </div>
+
+            <div class="cesped">
+                <div class="arbusto" style="width:38px;height:32px;top:22%;left:40%;"></div>
+                <div class="arbusto" style="width:26px;height:22px;top:60%;left:18%;background:radial-gradient(circle at 40% 35%,#2ecc71,#1a8a45);"></div>
+            </div>
+
+            <!-- FILA 2 ─── -->
+            <div class="carretera horizontal oeste">
+                <div class="acera acera-sup"></div>
+                <div class="acera acera-inf"></div>
+                <div class="paso-cebra"></div>
+                <div class="carril sal"></div>
+                <div class="carril sal"></div>
+                <div class="carril ent" id="O2">
+                    <div class="semaforo-cuerpo" style="top:-20px" id="S_O2_I"><div class="luz">←</div><div class="luz">←</div><div class="luz">←</div></div>
+                </div>
+                <div class="carril ent" id="O1">
+                    <div class="semaforo-cuerpo" style="top:-12px"    id="S_O1_R"><div class="luz">↑</div><div class="luz">↑</div><div class="luz">↑</div></div>
+                    <div class="semaforo-cuerpo" style="bottom:-12px" id="S_O1_D"><div class="luz">→</div><div class="luz">→</div><div class="luz">→</div></div>
+                </div>
+            </div>
+
+            <div class="cruce-central"></div>
+
+            <div class="carretera horizontal este">
+                <div class="acera acera-sup"></div>
+                <div class="acera acera-inf"></div>
+                <div class="paso-cebra"></div>
+                <div class="carril ent" id="E1">
+                    <div class="semaforo-cuerpo" style="bottom:-12px" id="S_E1_R"><div class="luz">↑</div><div class="luz">↑</div><div class="luz">↑</div></div>
+                    <div class="semaforo-cuerpo" style="top:-12px"    id="S_E1_D"><div class="luz">→</div><div class="luz">→</div><div class="luz">→</div></div>
+                </div>
+                <div class="carril ent" id="E2">
+                    <div class="semaforo-cuerpo" style="bottom:-20px; right:2px" id="S_E2_I"><div class="luz">←</div><div class="luz">←</div><div class="luz">←</div></div>
+                </div>
+                <div class="carril sal"></div>
+                <div class="carril sal"></div>
+            </div>
+
+            <!-- FILA 3 ─── -->
+            <div class="cesped">
+                <div class="arbusto" style="width:44px;height:38px;top:28%;left:25%;"></div>
+                <div class="arbusto" style="width:30px;height:26px;top:60%;left:60%;background:radial-gradient(circle at 40% 35%,#2ecc71,#1a8a45);"></div>
+            </div>
+
+            <div class="carretera vertical sur">
+                <div class="acera acera-izq"></div>
+                <div class="acera acera-der"></div>
+                <div class="paso-cebra"></div>
+                <div class="carril sal"></div>
+                <div class="carril sal"></div>
+                <div class="carril ent" id="S2">
+                    <div class="semaforo-cuerpo" id="S_S2_I"><div class="luz">←</div><div class="luz">←</div><div class="luz">←</div></div>
+                </div>
+                <div class="carril ent" id="S1">
+                    <div class="semaforo-cuerpo" style="left:2px"  id="S_S1_R"><div class="luz">↑</div><div class="luz">↑</div><div class="luz">↑</div></div>
+                    <div class="semaforo-cuerpo" style="right:2px" id="S_S1_D"><div class="luz">→</div><div class="luz">→</div><div class="luz">→</div></div>
+                </div>
+            </div>
+
+            <div class="cesped">
+                <div class="arbusto" style="width:46px;height:40px;top:20%;left:50%;"></div>
+                <div class="arbusto" style="width:28px;height:24px;top:58%;left:22%;background:radial-gradient(circle at 40% 35%,#2ecc71,#1a8a45);"></div>
+            </div>
+
+            <!-- Semáforos peatones -->
+            <div class="semaforo-peaton" id="sp-N" style="left:330px; top:324px; z-index:25;">
+                <div class="luz-peaton p-roja-activa" id="sp-N-R"></div>
+                <div class="luz-peaton"               id="sp-N-V"></div>
+            </div>
+            <div class="semaforo-peaton" id="sp-S" style="left:757px; top:324px; z-index:25;">
+                <div class="luz-peaton p-roja-activa" id="sp-S-R"></div>
+                <div class="luz-peaton"               id="sp-S-V"></div>
+            </div>
+            <div class="semaforo-peaton" id="sp-O" style="left:330px; top:757px; z-index:25;">
+                <div class="luz-peaton p-roja-activa" id="sp-O-R"></div>
+                <div class="luz-peaton"               id="sp-O-V"></div>
+            </div>
+            <div class="semaforo-peaton" id="sp-E" style="left:757px; top:757px; z-index:25;">
+                <div class="luz-peaton p-roja-activa" id="sp-E-R"></div>
+                <div class="luz-peaton"               id="sp-E-V"></div>
+            </div>
+
+        </div><!-- /.escena -->
+    </div><!-- /#main-area -->
+
+    <script src="trenes.js"></script>
+</body>
+</html>

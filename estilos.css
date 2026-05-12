@@ -1,0 +1,227 @@
+/* ─── Variables ─── */
+:root {
+    --ancho-carretera: 388px;
+    --color-asfalto: #34495e;
+    --color-cesped: #27ae60;
+    --color-acera: #95a5a6;
+    --linea-separadora: rgba(255, 255, 255, 0.4);
+    --mediana: #f1c40f;
+    --luz-off: #1e272e;
+    --ancho-acera: 52px;
+}
+
+/* ─── Reset / Body ─── */
+body {
+    margin: 0;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #ecf0f1;
+    font-family: sans-serif;
+}
+
+/* ─── Sidebar/TITULO ─── */
+#sidebar {
+    width: 320px;
+    min-width: 320px;
+    height: 100vh;
+    background: #ffffff;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+    z-index: 5000;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+#sb-header {
+    background: linear-gradient(160deg, #1a252f 0%, #2c3e50 60%, #1a3a4a 100%);
+    color: white;
+    padding: 22px 20px 16px;
+    text-align: center;
+}
+#sb-logo {
+    font-size: 32px;
+    margin-bottom: 4px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+}
+#sb-nombre {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #f1c40f;
+}
+#sb-eslogan {
+    font-size: 10px;
+    color: #95a5a6;
+    letter-spacing: 1px;
+    margin-top: 3px;
+    font-style: italic;
+}
+#sb-autores {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    font-size: 10px;
+    color: #bdc3c7;
+    letter-spacing: 0.5px;
+    line-height: 1.7;
+}
+#sb-autores span {
+    display: block;
+}
+#sb-content {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ─── Panel Tráfico ─── */
+#controles-trafico { width: 100%; }
+#controles-trafico h3 { margin: 0 0 10px 0; font-size: 14px; }
+.control-group { margin-bottom: 10px; }
+.control-group label { display: block; font-size: 11px; font-weight: bold; text-transform: uppercase; margin-bottom: 4px; }
+.btn-peaton { width: 100%; padding: 10px; background: #2c3e50; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
+
+/* ─── Paneles secundarios ─── */
+#panel-emergencias { background: #fff3cd; padding: 15px; border-radius: 8px; border: 1px solid #ffeeba; display: flex; flex-direction: column; gap: 8px; }
+#panel-emergencias h3 { margin: 0 0 10px 0; font-size: 14px; color: #856404; display: flex; align-items: center; gap: 5px; }
+.em-fila { display: flex; gap: 5px; align-items: center; }
+#panel-semaforos { background: #d4edda; padding: 15px; border-radius: 8px; border: 1px solid #c3e6cb; display: flex; flex-direction: column; gap: 8px; }
+#panel-semaforos h3 { margin: 0 0 10px 0; font-size: 14px; color: #155724; display: flex; align-items: center; gap: 5px; }
+
+/* ─── Inputs compartidos ─── */
+select { padding: 8px; border-radius: 4px; border: 1px solid #ccc; width: 100%; }
+.em-fila select { flex: 1; width: auto; }
+.btn-accion { padding: 10px; border-radius: 4px; color: white; border: none; cursor: pointer; font-weight: bold; width: 100%; transition: background 0.2s; }
+#btn-enviar-em { background: #e74c3c; margin-top: 5px; }
+#btn-bloquear  { background: #34495e; }
+
+/* ─── Área principal ─── */
+#main-area { flex-grow: 1; height: 100vh; position: relative; overflow: hidden; cursor: grab; }
+#main-area:active { cursor: grabbing; }
+
+/* ─── Escena ─── */
+.escena {
+    display: grid;
+    grid-template-columns: 1fr var(--ancho-carretera) 1fr;
+    grid-template-rows: 1fr var(--ancho-carretera) 1fr;
+    width: 1100px; height: 1100px;
+    position: absolute;
+    left: 50%; top: 50%;
+    margin-left: -550px; margin-top: -550px;
+    overflow: hidden;
+    transform-origin: center center;
+}
+#bg-green {
+    position: absolute;
+    top: -194px; left: -194px;
+    width: 1488px; height: 1488px;
+    background: #27ae60;
+    z-index: -2;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    border-radius: 12px;
+}
+
+/* ─── Elementos de la escena ─── */
+.cesped { background-color: var(--color-cesped); position: relative; overflow: hidden; }
+.cesped::before, .cesped::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #2ecc71, #1a8a45);
+    box-shadow: inset -3px -3px 6px rgba(0,0,0,0.25);
+}
+/* Arbustos esquina noroeste (fila1-col1) y sureste (fila3-col3) */
+.cesped:nth-child(1)::before  { width: 52px; height: 44px; top: 55%; left: 18%; }
+.cesped:nth-child(1)::after   { width: 36px; height: 30px; top: 25%; left: 55%; }
+.cesped:nth-child(3)::before  { width: 44px; height: 38px; top: 20%; left: 30%; }
+.cesped:nth-child(3)::after   { width: 30px; height: 26px; top: 58%; left: 62%; }
+.cesped:nth-child(7)::before  { width: 48px; height: 40px; top: 30%; left: 50%; }
+.cesped:nth-child(7)::after   { width: 32px; height: 28px; top: 62%; left: 15%; }
+.cesped:nth-child(9)::before  { width: 50px; height: 42px; top: 18%; left: 22%; }
+.cesped:nth-child(9)::after   { width: 38px; height: 32px; top: 55%; left: 58%; }
+
+/* Arbustos extra con pseudo-elemento sobre el div directamente */
+.cesped .arbusto {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, #27ae60, #145a32);
+    box-shadow: inset -2px -3px 5px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.2);
+}
+.cruce-central { background-color: var(--color-asfalto); position: relative; }
+.carretera { background-color: var(--color-asfalto); position: relative; display: flex; }
+
+.carretera.vertical.norte { top: -194px !important; height: calc(100% + 194px) !important; }
+.carretera.vertical.sur   { height: calc(100% + 194px) !important; }
+.carretera.horizontal.oeste { left: -194px !important; width: calc(100% + 194px) !important; }
+.carretera.horizontal.este  { width: calc(100% + 194px) !important; }
+
+.acera { position: absolute; background-color: var(--color-acera); z-index: 3; }
+.vertical   .acera { width: var(--ancho-acera); height: 100%; top: 0; }
+.norte .acera-izq, .sur .acera-izq { left:  calc(var(--ancho-acera) * -1); }
+.norte .acera-der, .sur .acera-der { right: calc(var(--ancho-acera) * -1); }
+.horizontal .acera { height: var(--ancho-acera); width: 100%; left: 0; }
+.oeste .acera-sup, .este .acera-sup { top:    calc(var(--ancho-acera) * -1); }
+.oeste .acera-inf, .este .acera-inf { bottom: calc(var(--ancho-acera) * -1); }
+
+.vertical   { flex-direction: row;    background-image: linear-gradient(90deg, transparent 49%, var(--mediana) 49%, var(--mediana) 51%, transparent 51%), linear-gradient(90deg, transparent 24%, var(--linea-separadora) 24%, var(--linea-separadora) 26%, transparent 26%, transparent 74%, var(--linea-separadora) 74%, var(--linea-separadora) 76%, transparent 76%); background-size: 100% 100%, 100% 40px; }
+.horizontal { flex-direction: column; background-image: linear-gradient(0deg, transparent 49%, var(--mediana) 49%, var(--mediana) 51%, transparent 51%), linear-gradient(0deg, var(--linea-separadora) 2%, transparent 2%, transparent 24%, var(--linea-separadora) 24%, var(--linea-separadora) 26%, transparent 26%, transparent 74%, var(--linea-separadora) 74%, var(--linea-separadora) 76%, transparent 76%, transparent 98%, var(--linea-separadora) 98%); background-size: 100% 100%, 40px 100%; }
+
+.paso-cebra { position: absolute; z-index: 5; }
+.vertical   .paso-cebra { width: 100%; height: 35px; left: 0; background-image: linear-gradient(90deg, transparent 10%, #fff 10%, #fff 90%, transparent 90%); background-size: 15px 100%; }
+.norte .paso-cebra { bottom: 0; } .sur .paso-cebra { top: 0; }
+.horizontal .paso-cebra { width: 35px; height: 100%; top: 0; background-image: linear-gradient(0deg, transparent 10%, #fff 10%, #fff 90%, transparent 90%); background-size: 100% 15px; }
+.oeste .paso-cebra { right: 0; } .este .paso-cebra { left: 0; }
+
+.semaforo-cuerpo { position: absolute; width: 16px; height: 40px; background: #111; border-radius: 3px; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; z-index: 20; }
+.luz { width: 11px; height: 11px; border-radius: 50%; background-color: var(--luz-off); display: flex; justify-content: center; align-items: center; font-size: 9px; font-weight: bold; color: transparent; }
+.roja-activa  { background-color: #ff4757 !important; box-shadow: 0 0 8px #ff4757; color: white !important; }
+.ambar-activa { background-color: #ffa502 !important; box-shadow: 0 0 8px #ffa502; color: black !important; }
+.verde-activa { background-color: #2ed573 !important; box-shadow: 0 0 8px #2ed573; color: white !important; }
+
+.norte .ent .semaforo-cuerpo { bottom: 45px; transform: rotate(180deg); }
+.sur   .ent .semaforo-cuerpo { top: 45px; }
+.este  .ent .semaforo-cuerpo { left: 45px;  transform: rotate(-90deg); }
+.oeste .ent .semaforo-cuerpo { right: 45px; transform: rotate(90deg); }
+
+.carril { flex: 1; position: relative; overflow: visible; }
+
+.vehiculo { position: absolute; border-radius: 6px; z-index: 100; border: 1px solid rgba(0,0,0,0.2); box-shadow: 0 6px 12px rgba(0,0,0,0.3); will-change: transform; pointer-events: none; }
+.vehiculo::before, .vehiculo::after { content: ''; position: absolute; left: 10%; width: 80%; z-index: 2; }
+.vehiculo::before { top: -1px; height: 4px; background: linear-gradient(to right, #fff 25%, transparent 25%, transparent 75%, #fff 75%); box-shadow: 0 -4px 8px rgba(255,255,255,0.8); border-radius: 3px 3px 0 0; }
+.vehiculo::after  { bottom: -1px; height: 3px; background: linear-gradient(to right, #ff4757 25%, transparent 25%, transparent 75%, #ff4757 75%); box-shadow: 0 4px 8px rgba(255,71,87,0.7); border-radius: 0 0 3px 3px; }
+.coche     { width: 30px; height: 50px; background-image: linear-gradient(to bottom, transparent 12%, rgba(0,0,0,0.8) 12%, rgba(0,0,0,0.8) 32%, rgba(255,255,255,0.15) 32%, rgba(255,255,255,0.15) 75%, rgba(0,0,0,0.8) 75%, rgba(0,0,0,0.8) 88%, transparent 88%); }
+.furgoneta { width: 36px; height: 65px; background-image: linear-gradient(to bottom, transparent 10%, rgba(0,0,0,0.85) 10%, rgba(0,0,0,0.85) 25%, rgba(0,0,0,0.2) 25%, rgba(255,255,255,0.1) 27%, rgba(255,255,255,0.1) 95%, transparent 95%); }
+.camion    { width: 42px; height: 95px; background-image: linear-gradient(to bottom, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.2) 15%, rgba(0,0,0,0.9) 15%, rgba(0,0,0,0.9) 23%, rgba(0,0,0,0.1) 28%, rgba(0,0,0,0.1) 98%, transparent 98%); }
+
+/* ─── Vía del tren ─── */
+.via-tren { position: absolute; top: 65px; left: -194px; width: 1488px; height: 52px; background: #555; z-index: 10; display: flex; flex-direction: column; justify-content: space-around; }
+.rail { width: 100%; height: 4px; background: #999; border-top: 1px solid #333; }
+
+/* ─── Barreras ─── */
+.barrera-contenedor { position: absolute; width: 100%; z-index: 2500; display: flex; }
+.barrera-norte-entrada { top: 330px !important; justify-content: flex-end; }
+.barrera-norte-salida  { top: 239px !important; justify-content: flex-start; }
+.pivote-barrera { width: 8px; height: 8px; background: #888; border-radius: 50%; border: 2px solid #555; z-index: 12; flex-shrink: 0; align-self: center; }
+.brazo-barrera  { width: 0px; height: 6px; align-self: center; background: repeating-linear-gradient(90deg, #fff 0px, #fff 10px, #ff4757 10px, #ff4757 20px); border-radius: 3px; transition: width 1.5s ease-in-out; overflow: hidden; }
+.entrada .pivote-barrera { order: 2; margin-left: 4px; }
+.entrada .brazo-barrera  { order: 1; }
+.salida  .pivote-barrera { order: 1; margin-right: 4px; }
+.salida  .brazo-barrera  { order: 2; }
+
+/* ─── Semáforos ferroviarios ─── */
+.semaforo-ferroviario { position: absolute; width: 18px; height: 18px; background: #111; border-radius: 50%; display: flex; justify-content: center; align-items: center; z-index: 20; border: 2px solid #444; }
+.luz-tren   { width: 10px; height: 10px; border-radius: 50%; background: #1a1a1a; transition: background 0.3s; }
+.ambar-ferro { background: #ffa502; box-shadow: 0 0 10px #ffa502; animation: flash 0.4s infinite alternate; }
+.roja-ferro  { background: #ff4757; box-shadow: 0 0 10px #ff4757; animation: flash 0.3s infinite alternate; }
+@keyframes flash { from { opacity: 1; } to { opacity: 0.3; } }
+
+/* ─── Semáforos peatones ─── */
+.semaforo-peaton { display: flex; flex-direction: column; gap: 2px; background: #111; border-radius: 3px; padding: 2px; border: 1px solid #333; width: 8px; position: absolute; }
+.luz-peaton     { width: 6px; height: 6px; border-radius: 50%; background: #1a1a1a; }
+.p-roja-activa  { background: #ff4757; box-shadow: 0 0 8px #ff4757; }
+.p-verde-activa { background: #2ed573; box-shadow: 0 0 8px #2ed573; }
+
+/* ─── Tren vista aérea ─── */
+.tren { position: absolute; top: 60px; left: -600px; height: 60px; z-index: 12; pointer-events: none; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.7)); }
